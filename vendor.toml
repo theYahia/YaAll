@@ -1,0 +1,61 @@
+# YaALL external dependency registry (read by `yaall vendor ...`).
+# Class A: external tools; auto-activated only after a green compatibility test.
+# Class B: template/pipeline package deps; candidate flow not automated yet (manual + tests).
+# Class C: code ported from own repos; drift report only, never auto-merged.
+# Class D: frozen; never updated.
+# Network sync and the Windows scheduled task need separate owner permission.
+# No class C entries yet: nothing has been ported from dog-content or GosMaxCatalog
+# (D: was not read). Add entries with the source SHA-256 at port time.
+schema = "yaall.vendor.v1"
+
+[[vendor]]
+name = "gstack"
+class = "A"
+url = "https://github.com/garrytan/gstack"
+ref = "main"
+license_expected = "MIT"
+version_file = "package.json"
+# Role files the gstack-ru layer calls. Layout per local research copy (review/, autoplan/);
+# the remaining paths are unverified until the first owner-approved sync. The updater also
+# requires every automatic role from gstack-ru/gstack-ru.toml, so the two lists cannot drift.
+[vendor.compat_test]
+kind = "files"
+files = ["LICENSE", "review/SKILL.md", "autoplan/SKILL.md", "qa/SKILL.md", "office-hours/SKILL.md",
+         "retro/SKILL.md", "browse"]
+
+[[vendor]]
+name = "yandex-cloud-mcp"
+class = "A"
+url = "https://github.com/yandex-cloud/mcp"
+ref = "main"
+license_expected = "Apache-2.0"
+[vendor.compat_test]
+kind = "files"
+files = ["LICENSE", "README.md", "servers"]
+
+[[vendor]]
+name = "yandex-search-mcp"
+class = "A"
+url = "https://github.com/yandex/yandex-search-mcp-server"
+ref = "main"
+license_expected = "Apache-2.0"
+[vendor.compat_test]
+kind = "files"
+files = ["LICENSE", "server.py", "requirements.txt"]
+
+[[vendor]]
+name = "site-astro-npm"
+class = "B"
+url = "https://registry.npmjs.org/astro"
+ref = "6"
+license_expected = "MIT"
+[vendor.compat_test]
+kind = "command"
+argv = ["npm.cmd", "run", "build"]
+
+[[vendor]]
+name = "yaall-mcp-ts"
+class = "D"
+url = "инструменты/YaALL/mcp"
+ref = "frozen"
+license_expected = "see NOTICE"

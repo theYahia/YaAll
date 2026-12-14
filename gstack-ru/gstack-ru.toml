@@ -1,0 +1,166 @@
+# gstack-RU: Russian-market layer over gstack roles. Own code, not auto-updated.
+# Each checklist item: verified = false means an unconfirmed assumption that must be
+# checked against the primary source (and dated) at the stage where it is used.
+schema = "yaall.gstack-ru.v1"
+checked_at = "2026-12-13"
+
+[[role]]
+gstack = "office-hours"
+stage = "idea"
+skill = "skills/office-hours-ru/SKILL.md"
+auto = true
+
+[[role]]
+gstack = "autoplan"
+stage = "plan"
+skill = "skills/autoplan-ru/SKILL.md"
+auto = true
+
+[[role]]
+gstack = "review"
+stage = "prelaunch"
+skill = "skills/review-ru/SKILL.md"
+auto = true
+
+[[role]]
+gstack = "qa"
+stage = "prelaunch"
+skill = "skills/qa-ru/SKILL.md"
+auto = true
+
+[[role]]
+gstack = "retro"
+stage = "improve"
+skill = "skills/retro-ru/SKILL.md"
+auto = true
+
+[[role]]
+gstack = "ship"
+stage = "launch"
+skill = ""
+auto = false
+note = "Не используется автоматически: деплой и коммиты только командой владельца"
+
+[[module]]
+id = "search"
+stages = ["launch", "measure"]
+[[module.item]]
+id = "search.yandex-first"
+text = "Основные инструменты: Яндекс Вебмастер, Метрика, IndexNow; Google — вторичный источник"
+verified = true
+source = "стратегия РСЯ §8, официальные страницы Вебмастера (прочитаны 2026-12-13)"
+[[module.item]]
+id = "search.clean-param"
+text = "Clean-param в robots.txt для UTM и партнёрских параметров"
+verified = false
+source = "https://yandex.ru/support/webmaster/ — проверить актуальный синтаксис"
+[[module.item]]
+id = "search.indexnow-not-proof"
+text = "HTTP 202 IndexNow не доказывает индексацию; проверять по Вебмастеру"
+verified = true
+source = "Gosmax 27.07: 4 899 URL, 202, индексация не подтверждена"
+
+[[module]]
+id = "stack"
+stages = ["scaffold", "prelaunch"]
+[[module.item]]
+id = "stack.astro-static"
+text = "Astro static output; без SSR и массового prerender"
+verified = true
+source = "Gosmax OOM на prerender карточек"
+[[module.item]]
+id = "stack.metrika-not-ga"
+text = "Счётчик — Яндекс Метрика; Google Analytics не подключается"
+verified = true
+source = "решение конвейера, план 1797174591657 §4"
+[[module.item]]
+id = "stack.self-hosted-assets"
+text = "Шрифты и скрипты self-hosted; внешние домены только из реестра сервисов"
+verified = false
+source = "152-ФЗ, трансграничная передача — проверить применимость к IP в логах CDN"
+[[module.item]]
+id = "stack.forms-own-handler"
+text = "Формы — свой обработчик на VPS в РФ"
+verified = false
+source = "152-ФЗ ст. 18 ч. 5 — проверить формулировку"
+
+[[module]]
+id = "hosting"
+stages = ["launch"]
+[[module.item]]
+id = "hosting.vps"
+text = "AdminVPS + Coolify, как у текущих сайтов"
+verified = true
+source = "опыт Gosmax"
+[[module.item]]
+id = "hosting.pdn-in-ru"
+text = "Персональные данные граждан РФ хранятся на серверах в РФ"
+verified = false
+source = "152-ФЗ ст. 18 ч. 5 — проверить"
+
+[[module]]
+id = "legal"
+stages = ["legal"]
+[[module.item]]
+id = "legal.pdn-policy"
+text = "Политика обработки персональных данных опубликована на /privacy/"
+verified = false
+source = "152-ФЗ ст. 18.1 — проверить требования к публикации"
+[[module.item]]
+id = "legal.cookie-consent"
+text = "Согласие на cookie и Метрику до установки счётчика"
+verified = false
+source = "152-ФЗ ст. 9; позиция РКН по cookie — проверить"
+[[module.item]]
+id = "legal.rkn-notice"
+text = "Уведомление РКН об обработке ПДн подано или обосновано отсутствие обязанности"
+verified = false
+source = "152-ФЗ ст. 22 — проверить"
+[[module.item]]
+id = "legal.ad-marking"
+text = "Маркировка партнёрских ссылок: пометка «Реклама», рекламодатель, erid; кто передаёт данные в ОРД"
+verified = false
+source = "38-ФЗ «О рекламе» ст. 18.1 — проверить, кто маркирует: CPA-сеть или площадка"
+[[module.item]]
+id = "legal.tax-regime"
+text = "Налоговый режим ИП (УСН/НПД) выбран владельцем"
+verified = false
+source = "решение владельца"
+[[module.item]]
+id = "legal.photo-licenses"
+text = "Лицензии фото: своё, генерация с пометкой, CC0/CC BY с атрибуцией"
+verified = false
+source = "ГК РФ ч. 4 — проверить требования к атрибуции"
+
+[[module]]
+id = "payments"
+stages = ["upsell_m3"]
+[[module.item]]
+id = "payments.provider"
+text = "Один платёжный сервис (ЮKassa / CloudPayments / Robokassa / Продамус) по тарифу и поддержке ИП"
+verified = false
+source = "тарифы провайдеров — проверить на дату выбора"
+[[module.item]]
+id = "payments.receipts-54fz"
+text = "Чеки 54-ФЗ через онлайн-кассу провайдера"
+verified = false
+source = "54-ФЗ — проверить"
+[[module.item]]
+id = "payments.offer-refunds"
+text = "Публичная оферта и политика возврата для цифровых товаров"
+verified = false
+source = "Закон о защите прав потребителей — проверить применимость к цифровым товарам"
+
+[[module]]
+id = "affiliate"
+stages = ["economics", "monetize_m2"]
+[[module.item]]
+id = "affiliate.networks"
+text = "CPA-сети РФ: Admitad, партнёрская программа Яндекс Маркета, маркетплейсы"
+verified = false
+source = "условия программ для тематики «животные» — проверить"
+[[module.item]]
+id = "affiliate.data-goal"
+text = "Каждая партнёрская ссылка имеет data-goal и rel=\"sponsored nofollow\""
+verified = true
+source = "урок Gosmax do-metrika-goals"
