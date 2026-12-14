@@ -334,6 +334,11 @@ def test_plan_with_blocking_findings_cannot_advance():
         validate('plan', plan.plan_bytes(result), project_id='dogs')
 
 
+def test_plan_rejects_foreign_demand_card():
+    with pytest.raises(ValueError, match='another project'):
+        plan.build('dogs', {'project': 'cats', 'clusters': []}, {'sections': [], 'topics': []})
+
+
 def test_scaffold_renders_config_and_refuses_rsya(tmp_path):
     manifest = manifest_mod.validate_manifest(dict(
         schema=manifest_mod.SCHEMA, id='dogs', niche='собаки', title='Dogs', risk_zones=RISK,

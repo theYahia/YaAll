@@ -34,6 +34,8 @@ def build(project_id: str, card: dict, layout: dict) -> dict:
     layout = {sections: [{name, pattern, title}], topics: [{slug, section, title, template,
               intent, demand_cluster, monetization: [m1|m2|m3]}]}
     """
+    if card.get('project') != project_id:
+        raise ValueError('Demand card belongs to another project')
     clusters = {c['cluster_id']: c for c in card.get('clusters', [])}
     excluded = {c['cluster_id']: c.get('excluded') for c in card.get('excluded', [])}
     sections = layout.get('sections', [])
