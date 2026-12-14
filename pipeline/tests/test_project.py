@@ -119,6 +119,24 @@ def test_evidence_tamper_detected(tmp_path):
         store.read_evidence('lessons')
 
 
+@pytest.mark.parametrize('change', ['tamper', 'reject_dependency'])
+def test_owner_approval_rechecks_evidence_and_dependencies(tmp_path, change):
+    _new(tmp_path)
+    store = ProjectStore('dogs', tmp_path)
+    store.record_evidence('lessons', b'{}', suffix='.json', decision=None)
+    store.record_evidence('idea', b'{}', suffix='.json', decision=None)
+    if change == 'tamper':
+        Path(store.evidence_for('idea')['artifact_path']).write_bytes(b'{"changed":true}')
+        error, message = ValueError, 'integrity'
+    else:
+        store.reject('lessons', reason='source changed')
+        error, message = PermissionError, 'dependencies'
+    before = store.journal_path.read_bytes()
+    with pytest.raises(error, match=message):
+        store.approve('idea', note='reviewed')
+    assert store.journal_path.read_bytes() == before
+
+
 def test_manifest_edit_outside_journal_detected(tmp_path):
     _new(tmp_path)
     store = ProjectStore('dogs', tmp_path)

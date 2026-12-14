@@ -183,8 +183,13 @@ class ProjectStore:
         if not note.strip():
             raise ValueError('Approval requires an owner note')
         with self._lock():
-            if self.statuses()[name] != 'awaiting_approval':
+            statuses = self.statuses()
+            if statuses[name] != 'awaiting_approval':
                 raise PermissionError('Stage is not awaiting owner approval')
+            blocked = blocking_dependencies(name, statuses)
+            if blocked:
+                raise PermissionError('Stage dependencies are not done: ' + ', '.join(blocked))
+            self.read_evidence(name)
             entry = self._append('approved', actor='owner', stage=name, note=note.strip())
             evidence = self.evidence_for(name)
             if evidence and evidence.get('decision') == 'NO-GO' and name in NO_GO_STAGES:
