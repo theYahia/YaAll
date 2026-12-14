@@ -1,0 +1,9 @@
+---
+import type { Affiliate } from '../lib/site';
+interface Props { readonly item: Affiliate }
+const { item } = Astro.props;
+---
+<aside class="ad" data-ad="affiliate" data-erid={item.erid ?? ''}>
+  <p class="ad-label">Реклама. {item.advertiser}{item.erid ? `. erid: ${item.erid}` : ''}</p>
+  <a href={item.href} rel="sponsored nofollow noopener" target="_blank" data-goal={`affiliate-${item.id}`}>{item.label}</a>
+</aside>

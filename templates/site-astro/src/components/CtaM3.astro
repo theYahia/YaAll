@@ -1,0 +1,8 @@
+---
+interface Props { readonly id: string }
+const { id } = Astro.props;
+---
+<aside class="cta" data-cta="m3">
+  <p>Собрали всё по теме в один чек-лист — удобно распечатать и отмечать.</p>
+  <a href="/guide/" data-goal={`cta-m3-${id}`}>Получить чек-лист</a>
+</aside>

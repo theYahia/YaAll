@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { absolute, articleUrl, articles, site, type Section } from '../../lib/site';
+
+export function getStaticPaths() {
+  return site.sections.map((section) => ({ params: { section: section.slug }, props: { section } }));
+}
+interface Props { readonly section: Section }
+const { section } = Astro.props;
+const items = articles.filter((item) => item.frontmatter.section === section.slug).map((item) => item.frontmatter);
+const jsonld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: section.title,
+                 url: absolute(`/${section.slug}/`) };
+---
+<Base title={section.title} description={section.description} jsonld={jsonld}>
+  <h1>{section.title}</h1>
+  <p>{section.description}</p>
+  {items.length === 0 ? <p>Материалы готовятся.</p> : (
+    <ul>{items.map((item) => <li><a href={articleUrl(item)}>{item.title}</a></li>)}</ul>
+  )}
+</Base>

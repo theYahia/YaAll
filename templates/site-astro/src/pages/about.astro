@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+---
+<Base title="О проекте" description={`Кто делает ${site.brand} и как мы проверяем материалы.`}>
+  <h1>О проекте</h1>
+  <section data-block="author">
+    <h2>Автор</h2>
+    <p><strong>{site.author.name}</strong>. {site.author.about}</p>
+  </section>
+  <section data-block="independence">
+    <h2>Независимость</h2>
+    <p>{site.independence}</p>
+    <p>Партнёрские ссылки помечены словом «Реклама». Партнёры не влияют на выводы статей.</p>
+  </section>
+  <section data-block="how-we-check">
+    <h2>Как мы проверяем</h2>
+    <p>{site.how_we_check}</p>
+  </section>
+  {site.disclaimer && <section data-block="disclaimer"><h2>Важно</h2><p>{site.disclaimer}</p></section>}
+</Base>

@@ -1,0 +1,43 @@
+---
+import { site } from '../lib/site';
+const counter = site.metrika.counter_id;
+---
+<div class="cookie" data-cookie-consent hidden>
+  <p>
+    Мы используем cookie и Яндекс Метрику, чтобы понимать, какие статьи полезны.
+    Подробнее — в <a href="/privacy/">политике обработки персональных данных</a>.
+  </p>
+  <button type="button" data-consent="accept">Принять</button>
+  <button type="button" data-consent="decline">Отказаться</button>
+</div>
+<script is:inline define:vars={{ counter }}>
+  (function () {
+    var key = 'cookie-consent';
+    var banner = document.querySelector('[data-cookie-consent]');
+    function loadMetrika() {
+      if (!counter || window.ym) return;
+      (function (m, e, t, r, i, k, a) {
+        m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+        m[i].l = 1 * new Date();
+        k = e.createElement(t); a = e.getElementsByTagName(t)[0];
+        k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+      window.ym(Number(counter), 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+    }
+    // Metrika loads only after explicit consent.
+    var state = localStorage.getItem(key);
+    if (state === 'accept') loadMetrika();
+    else if (!state && banner) banner.hidden = false;
+    document.addEventListener('click', function (event) {
+      var target = event.target.closest('[data-consent]');
+      if (target) {
+        localStorage.setItem(key, target.dataset.consent);
+        banner.hidden = true;
+        if (target.dataset.consent === 'accept') loadMetrika();
+        return;
+      }
+      var goal = event.target.closest('[data-goal]');
+      if (goal && window.ym && counter) window.ym(Number(counter), 'reachGoal', goal.dataset.goal);
+    });
+  })();
+</script>

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { absolute, site } from '../lib/site';
+const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: absolute('/') };
+---
+<Base title={site.brand} description={site.description} jsonld={jsonld}>
+  <h1>{site.brand}</h1>
+  <p>{site.description}</p>
+  <ul class="sections">
+    {site.sections.map((section) => (
+      <li><a href={`/${section.slug}/`}>{section.title}</a> — {section.description}</li>
+    ))}
+  </ul>
+</Base>

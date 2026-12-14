@@ -1,0 +1,19 @@
+---
+import Article from '../../layouts/Article.astro';
+import { articles, type ArticleData } from '../../lib/site';
+
+export function getStaticPaths() {
+  return articles.map((item) => ({
+    params: { section: item.frontmatter.section, slug: item.frontmatter.slug },
+    props: { data: item.frontmatter, Content: item.Content },
+  }));
+}
+interface Props {
+  readonly data: ArticleData;
+  readonly Content: (props: Record<string, never>) => unknown;
+}
+const { data, Content } = Astro.props;
+---
+<Article data={data}>
+  <Content />
+</Article>

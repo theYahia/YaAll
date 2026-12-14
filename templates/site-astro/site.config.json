@@ -1,0 +1,16 @@
+{
+  "url": "https://site.example.test",
+  "brand": "Шаблон YaALL",
+  "description": "Шаблонный сайт для проверки сборки.",
+  "lang": "ru",
+  "author": {"name": "Автор", "about": "Кто пишет и почему ему можно доверять."},
+  "independence": "Независимый информационный сайт. Не связан с официальными сервисами.",
+  "disclaimer": null,
+  "how_we_check": "Каждый факт сверяем с первоисточником и указываем ссылку.",
+  "sections": [{"slug": "guides", "title": "Инструкции", "description": "Пошаговые инструкции."}],
+  "metrika": {"counter_id": null},
+  "rsya": {"enabled": false, "block_id": null},
+  "operator": {"name": null, "email": null},
+  "services": [],
+  "risk_zones": []
+}

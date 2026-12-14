@@ -1,0 +1,10 @@
+---
+import { site } from '../lib/site';
+// One manual slot inside the article body; never auto-placed (Gosmax lesson).
+const enabled = site.rsya.enabled && site.rsya.block_id !== null;
+---
+{enabled ? (
+  <div class="rsya" data-slot="rsya" data-enabled="true" id={`yandex_rtb_${site.rsya.block_id}`}></div>
+) : (
+  <div data-slot="rsya" data-enabled="false" hidden></div>
+)}

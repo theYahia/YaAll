@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+// Draft text. The legal stage must replace it with a reviewed, dated policy (152-FZ, [проверить]).
+const operator = site.operator.name ?? 'ОПЕРАТОР НЕ УКАЗАН';
+---
+<Base title="Политика обработки персональных данных" description="Какие данные собирает сайт и зачем.">
+  <h1>Политика обработки персональных данных</h1>
+  <p data-legal-status={site.operator.name ? 'filled' : 'draft'}>Оператор: {operator}. Контакт: {site.operator.email ?? 'не указан'}.</p>
+  <h2>Какие данные мы обрабатываем</h2>
+  <p>Технические данные посещений (cookie, IP-адрес, сведения о браузере) через Яндекс Метрику — только после вашего согласия.</p>
+  <h2>Сервисы, которые получают данные</h2>
+  <ul data-block="services">
+    {site.services.map((service) => (
+      <li data-service-domain={service.domain}>{service.name} ({service.domain}) — {service.purpose}; хранение: {service.data_location}</li>
+    ))}
+  </ul>
+  <h2>Как отозвать согласие</h2>
+  <p>Очистите cookie сайта или нажмите «Отказаться» в баннере. Запросы — на контактный адрес оператора.</p>
+</Base>

@@ -1,0 +1,84 @@
+---
+import AffiliateBlock from '../components/AffiliateBlock.astro';
+import CtaM3 from '../components/CtaM3.astro';
+import RsyaBlock from '../components/RsyaBlock.astro';
+import Base from './Base.astro';
+import { absolute, articleUrl, articles, site, type ArticleData } from '../lib/site';
+
+interface Props { readonly data: ArticleData }
+const { data } = Astro.props;
+const section = site.sections.find((item) => item.slug === data.section);
+const related = data.related
+  .map((slug) => articles.find((item) => item.frontmatter.slug === slug))
+  .filter((item) => item !== undefined)
+  .map((item) => item.frontmatter);
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: data.title,
+      description: data.description,
+      dateModified: data.updated,
+      inLanguage: site.lang,
+      author: { '@type': 'Person', name: site.author.name },
+      mainEntityOfPage: absolute(articleUrl(data)),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: data.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
+---
+<Base title={data.title} description={data.description} jsonld={jsonld}>
+  <article data-template={data.template}>
+    <p class="crumbs"><a href="/">Главная</a> / <a href={`/${data.section}/`}>{section?.title}</a></p>
+    <h1>{data.title}</h1>
+    <p class="updated">Обновлено: {data.updated}</p>
+    {site.disclaimer && <p class="disclaimer" data-block="disclaimer">{site.disclaimer}</p>}
+    <section data-block="summary">
+      <h2>Коротко</h2>
+      <table>
+        <tbody>
+          {data.summary.map((row) => <tr><th scope="row">{row.k}</th><td>{row.v}</td></tr>)}
+        </tbody>
+      </table>
+    </section>
+    <slot />
+    <RsyaBlock />
+    {data.affiliate.map((item) => <AffiliateBlock item={item} />)}
+    {data.cta_m3 && <CtaM3 id={data.slug} />}
+    {data.urgent && (
+      <section data-block="urgent">
+        <h2>Когда сразу к ветеринару</h2>
+        <p>{data.urgent}</p>
+      </section>
+    )}
+    <section data-block="faq">
+      <h2>Частые вопросы</h2>
+      {data.faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+    </section>
+    <section data-block="checked">
+      <h2>Как мы проверили</h2>
+      <p>{data.checked}</p>
+    </section>
+    <section data-block="sources">
+      <h2>Источники</h2>
+      <ol>
+        {data.sources.map((source) => <li><a href={source.url} rel="noopener">{source.title}</a></li>)}
+      </ol>
+    </section>
+    <nav data-block="related">
+      <h2>Читайте также</h2>
+      <ul>
+        {related.map((item) => <li><a href={articleUrl(item)}>{item.title}</a></li>)}
+        <li><a href={`/${data.section}/`}>Все материалы раздела «{section?.title}»</a></li>
+      </ul>
+    </nav>
+  </article>
+</Base>

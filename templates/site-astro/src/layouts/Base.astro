@@ -1,0 +1,41 @@
+---
+import CookieConsent from '../components/CookieConsent.astro';
+import { absolute, jsonForScript, site } from '../lib/site';
+import '../styles/site.css';
+
+interface Props {
+  readonly title: string;
+  readonly description: string;
+  readonly jsonld?: Record<string, unknown>;
+}
+const { title, description, jsonld } = Astro.props;
+const canonical = absolute(Astro.url.pathname);
+const fullTitle = title === site.brand ? title : `${title} — ${site.brand}`;
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {jsonld && <script type="application/ld+json" set:html={jsonForScript(jsonld)} />}
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/">{site.brand}</a>
+      <nav>
+        {site.sections.map((section) => <a href={`/${section.slug}/`}>{section.title}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="bottom">
+      <p>{site.independence}</p>
+      <p><a href="/about/">О проекте</a> · <a href="/privacy/">Персональные данные</a></p>
+    </footer>
+    <CookieConsent />
+  </body>
+</html>
