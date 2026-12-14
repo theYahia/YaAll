@@ -1,6 +1,9 @@
 """End-to-end offline run of a synthetic project through every stage via the CLI."""
 import json
 import shutil
+import socket
+import time
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -52,7 +55,7 @@ def _fake_dist(repo):
     (dist / 'robots.txt').write_text('Sitemap: https://dogs.example.test/sitemap.xml\n')
 
 
-def test_full_offline_pipeline(tmp_path, monkeypatch, capsys):
+def _offline_pipeline_to_blocked_prelaunch(tmp_path, monkeypatch, capsys):
     data = tmp_path / 'data'
     monkeypatch.setenv('YAALL_DATA_DIR', str(data))
     repo = tmp_path / 'site'
@@ -142,3 +145,135 @@ def test_full_offline_pipeline(tmp_path, monkeypatch, capsys):
     log = [json.loads(line) for line in (data / 'runlog.jsonl').read_text().splitlines()]
     assert {'project', 'lessons', 'semcore', 'economics', 'plan', 'legal', 'scaffold', 'content', 'prelaunch'} <= {
         r['service'] for r in log}
+    return store, repo, work
+
+
+def test_full_offline_pipeline(tmp_path, monkeypatch, capsys):
+    _offline_pipeline_to_blocked_prelaunch(tmp_path, monkeypatch, capsys)
+
+
+def test_synthetic_offline_lifecycle_through_approved_harvest(tmp_path, monkeypatch, capsys):
+    """Synthetic lifecycle wiring only, not real browser, legal or launch proof."""
+    started = time.perf_counter()
+    from yaall import lessons
+    from yaall.prelaunch import QA_SCENARIOS, QA_SCHEMA, dist_sha256
+    from yaall.project.stages import STAGES
+    from yaall.snapshot import write_snapshot
+
+    def deny_network(*args, **kwargs):
+        pytest.fail('Synthetic offline lifecycle must never access the network')
+
+    monkeypatch.setattr(socket.socket, 'connect', deny_network)
+    monkeypatch.setattr(socket.socket, 'connect_ex', deny_network)
+    default_registry = lessons.DEFAULT_REGISTRY
+    default_bytes = default_registry.read_bytes()
+    registry = tmp_path / 'synthetic-lessons.toml'
+    shutil.copy(default_registry, registry)
+    monkeypatch.setattr(lessons, 'DEFAULT_REGISTRY', registry)
+    original_rules, original_digest = lessons.load_registry(registry)
+
+    store, repo, work = _offline_pipeline_to_blocked_prelaunch(tmp_path, monkeypatch, capsys)
+    assert store.root == tmp_path / 'data'
+    assert Path(store.manifest()['repo_path']) == repo == tmp_path / 'site'
+    journal_before = store.journal_path.read_bytes()
+    entries_before = store.journal()
+    today = date.today().isoformat()
+    qa = dict(schema=QA_SCHEMA, checked_at=today, checked_by='SYNTHETIC TEST ONLY - no browser run',
+              dist_sha256=dist_sha256(repo / 'dist'),
+              scenarios=[dict(id=name, status='ok') for name in QA_SCENARIOS],
+              note='SYNTHETIC fixture, not browser QA or legal/launch proof')
+    qa_path = _md(work / 'synthetic-qa.json', json.dumps(qa))
+    code, out = run(capsys, 'prelaunch', 'run', 'dogs', '--qa-evidence', qa_path,
+                    '--out', work / 'synthetic-prelaunch.json', '--advance')
+    assert code == 0, out
+    assert out['checks']['browser_qa'] == 'ok' and store.statuses()['prelaunch'] == 'done'
+    assert store.read_evidence('prelaunch')['dist_sha256'] == qa['dist_sha256']
+
+    store.update_manifest({'site': {'site': 'dogs.example.test', 'metrika_counter_id': '555'}}, actor='owner')
+    answers = _md(work / 'synthetic-launch.toml',
+                  '# SYNTHETIC TEST ONLY: no domain, hosting, counter, legal review or IndexNow action\n'
+                  f'access_checked_at = "{today}"\n[done]\ndomain = true\nhosting = true\nmetrika = true\n'
+                  'webmaster = true\nlegal = true\nindexnow = true\n')
+    code, out = run(capsys, 'launch', 'checklist', 'dogs', '--answers', answers,
+                    '--out', work / 'synthetic-launch.json', '--advance')
+    assert code == 0 and out['advance']['stage_status'] == 'awaiting_approval'
+    assert run(capsys, 'project', 'approve', 'dogs', 'launch', '--note', 'SYNTHETIC approval, no deploy')[0] == 0
+
+    month = '2026-11'
+    affiliate = _md(work / 'synthetic-affiliate.csv',
+                    'date,network,offer,clicks,conversions,commission_rub,status\n'
+                    '2026-11-03,synthetic,fixture,120,3,1500.00,approved\n'
+                    '2026-11-04,synthetic,fixture,40,1,300.00,pending\n')
+    code, out = run(capsys, 'measure', 'import-affiliate', 'dogs', '--month', month, '--file', affiliate)
+    assert code == 0, out
+    assert out['data']['revenue_rub'] == '1500.00' and out['data']['pending_rub'] == '300.00'
+    time_path = _md(work / 'synthetic-time.jsonl',
+               json.dumps(dict(date='2026-11-03', project='dogs', minutes=600, note='SYNTHETIC')) + '\n')
+    code, out = run(capsys, 'measure', 'import-time', 'dogs', '--month', month, '--file', time_path)
+    assert code == 3 and out['data']['owner_hours'] == '10.00'
+    assert {warning['code'] for warning in out['warnings']} == {'time_schema_unconfirmed'}
+    inputs = store.root / 'inputs' / 'dogs.example.test'
+    inputs.mkdir(parents=True)
+    _md(inputs / f'{month}.toml', '# SYNTHETIC costs\n[[direct_costs]]\namount = "500"\ncurrency = "RUB"\n')
+    write_snapshot(store.root, dict(schema_version=1, service='metrika', site='dogs.example.test',
+                                   period={'from': '2026-11-01', 'to': '2026-11-30', 'tz': 'Europe/Moscow'},
+                                   captured_at='2026-12-01T00:00:00Z', source_revision={'adapter': 'SYNTHETIC'},
+                                   cost=None, status='ok', data={'pageviews_canonical': 1000, 'sampled': False,
+                                                                'sections_reconciled': True}, warnings=[]))
+    code, report = run(capsys, 'measure', 'report', 'dogs', '--month', month, '--advance')
+    assert code == 3 and report['status'] == 'partial'
+    assert report['advance']['stage_status'] == 'done'
+    assert report['channels']['m1']['revenue_rub'] == report['revenue_rub'] == '1500.00'
+    assert report['channels']['m2']['status'] == report['channels']['m3']['status'] == 'inactive'
+    assert report['direct_costs_rub'] == '500.00' and report['net_rub'] == '1000.00'
+    assert report['owner_hours'] == '10.00' and report['owner_hours_source'] == 'time'
+    assert report['net_per_owner_hour_rub'] == '100.00' and report['traffic']['pageviews'] == 1000
+    assert report['affiliate_funnel'] == {'clicks': 160, 'conversions': 4}
+    assert any('time' in reason and 'partial' in reason for reason in report['reasons'])
+
+    lesson = dict(id='do-synthetic-e2e-only', kind='do', title='SYNTHETIC lifecycle fixture', stage='measure',
+                  evidence='SYNTHETIC round-1 only; no real browser, legal, launch or revenue proof', check='manual')
+    drafts = _md(work / 'synthetic-drafts.json', json.dumps(dict(topics=[], lessons=[lesson])))
+    code, out = run(capsys, 'improve', 'round', 'dogs', '--number', 1, '--report', report['artifact_json'],
+                    '--decision', 'continue', '--drafts', drafts, '--advance')
+    assert code == 0 and out['advance']['stage_status'] == 'awaiting_approval'
+    round_path = Path(out['json'])
+    round_value = json.loads(round_path.read_text(encoding='utf-8'))
+    assert round_value['metrics'] == dict(revenue_rub='1500.00', net_per_owner_hour_rub='100.00', owner_hours='10.00',
+                                         pageviews=1000, channels={'m1': '1500.00', 'm2': None, 'm3': None},
+                                         report_status='partial')
+    assert run(capsys, 'project', 'approve', 'dogs', 'improve', '--note', 'SYNTHETIC round approval')[0] == 0
+    code, out = run(capsys, 'harvest', 'propose', 'dogs', '--round', round_path)
+    assert code == 0 and out['stage_status'] == 'awaiting_approval'
+    before_approval = store.journal_path.read_bytes()
+    code, out = run(capsys, 'harvest', 'apply', 'dogs', '--registry', registry)
+    assert code == 2 and out['status'] == 'blocked' and 'approve' in out['reason']
+    assert store.statuses()['harvest'] == 'awaiting_approval'
+    assert store.journal_path.read_bytes() == before_approval
+    assert registry.read_bytes() == default_bytes
+    assert run(capsys, 'project', 'approve', 'dogs', 'harvest', '--note', 'SYNTHETIC registry copy only')[0] == 0
+    code, out = run(capsys, 'harvest', 'apply', 'dogs', '--registry', registry)
+    assert code == 0 and out['added'] == [lesson['id']]
+    rules, digest = lessons.load_registry(registry)
+    assert rules[:-1] == original_rules and rules[-1].__dict__ == lesson and digest != original_digest
+    assert default_registry.read_bytes() == default_bytes
+
+    status = run(capsys, 'project', 'status', 'dogs')[1]
+    required = {stage.name for stage in STAGES if stage.blocks_improve}
+    assert all(status['stages'][name] == 'done' for name in required), status
+    assert status['state'] == 'active' and status['awaiting_approval'] == []
+    assert set(status['next']) == {'monetize_m2', 'upsell_m3'}
+    assert store.journal_path.read_bytes().startswith(journal_before)
+    journal = store.journal()  # Also validates every predecessor hash in the chain.
+    assert journal[:len(entries_before)] == entries_before and len(journal) > len(entries_before)
+    assert all(entry['seq'] == index + 1 for index, entry in enumerate(journal))
+    log = [json.loads(line) for line in (store.root / 'runlog.jsonl').read_text().splitlines()]
+    assert {'launch', 'affiliate', 'time', 'month', 'improve', 'harvest'} <= {entry['service'] for entry in log}
+    assert all(entry['network'] in {'not_used', 'denied'} and entry['requests'] == 0 for entry in log)
+    with capsys.disabled():
+        print(json.dumps(dict(mode='SYNTHETIC ONLY', elapsed_seconds=round(time.perf_counter() - started, 4),
+                              stages=status['stages'], metrics=round_value['metrics'],
+                              direct_costs_rub=report['direct_costs_rub'], net_rub=report['net_rub'],
+                              affiliate_funnel=report['affiliate_funnel'], journal_entries=len(journal),
+                              network_requests=sum(entry['requests'] for entry in log),
+                              harvested_lesson=lesson['id']), sort_keys=True))
