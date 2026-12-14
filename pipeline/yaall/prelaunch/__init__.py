@@ -46,16 +46,25 @@ def browser_qa(dist: Path, *, evidence: Path | None = None, runner=None) -> dict
         return dict(status='skipped', reason='no browser QA run recorded (automatic gstack runner not available)')
     try:
         data = json.loads(safe_local_path(evidence).read_text(encoding='utf-8'))
-        if data.get('schema') != QA_SCHEMA:
+        if not isinstance(data, dict) or data.get('schema') != QA_SCHEMA:
             raise ValueError('wrong schema')
         date.fromisoformat(str(data.get('checked_at', ''))[:10])
-        if not str(data.get('checked_by', '')).strip():
+        if not isinstance(data.get('checked_by'), str) or not data['checked_by'].strip():
             raise ValueError('checked_by missing')
+        scenarios = data.get('scenarios')
+        if not isinstance(scenarios, list):
+            raise ValueError('scenarios must be a list')
+        results = {}
+        for item in scenarios:
+            if not isinstance(item, dict) or not isinstance(item.get('id'), str) or not item['id'].strip():
+                raise ValueError('scenario must have a nonempty string id')
+            if item['id'] in results:
+                raise ValueError(f'duplicate scenario: {item["id"]}')
+            results[item['id']] = item.get('status')
     except (OSError, ValueError) as error:
         return dict(status='error', reason=f'invalid QA evidence: {error}')
     if data.get('dist_sha256') != dist_sha256(dist):
         return dict(status='error', reason='QA evidence was recorded for a different build')
-    results = {item.get('id'): item.get('status') for item in data.get('scenarios', []) if isinstance(item, dict)}
     missing = [name for name in QA_SCENARIOS if name not in results]
     failed = [name for name, status in results.items() if status != 'ok']
     if missing or failed:

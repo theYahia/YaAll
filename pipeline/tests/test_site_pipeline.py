@@ -97,6 +97,28 @@ def test_manual_qa_evidence_closes_and_is_bound_to_build(tmp_path):
     assert qa['status'] == 'error' and 'different build' in qa['detail']['reason']
 
 
+@pytest.mark.parametrize('extra', [
+    [{'id': 'mobile_viewport', 'status': 'failed'}, {'id': 'mobile_viewport', 'status': 'ok'}],
+    ['not a scenario'],
+    [{'id': ['mobile_viewport'], 'status': 'ok'}],
+])
+def test_manual_qa_rejects_duplicate_or_malformed_scenarios(tmp_path, extra):
+    dist, _ = _dist(tmp_path)
+    scenarios = [{'id': name, 'status': 'ok'} for name in prelaunch.QA_SCENARIOS]
+    evidence = _qa(tmp_path, dist, scenarios=scenarios + extra)
+    result = prelaunch.browser_qa(dist, evidence=evidence)
+    assert result['status'] == 'error'
+    assert 'invalid QA evidence' in result['reason']
+
+
+@pytest.mark.parametrize('scenarios', [None, {}, 'ok'])
+def test_manual_qa_rejects_non_list_scenarios(tmp_path, scenarios):
+    dist, _ = _dist(tmp_path)
+    result = prelaunch.browser_qa(dist, evidence=_qa(tmp_path, dist, scenarios=scenarios))
+    assert result['status'] == 'error'
+    assert 'invalid QA evidence' in result['reason']
+
+
 def test_missing_erid_and_goal_detected(tmp_path):
     body = ('<article data-template="howto"><h1>x</h1><aside data-ad="affiliate" data-erid="">'
             '<p>Реклама</p><a href="https://p.example.test/" rel="sponsored">x</a></aside></article>')
