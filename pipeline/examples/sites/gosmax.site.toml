@@ -1,0 +1,17 @@
+# Historical mapping: Gosmax snapshot NIGHT_RUNBOOK.md:192-200 (section 3.6).
+# Counter identity and current access have not been live-verified.
+site = "gosmax.ru"
+metrika_counter_id = "108771128"
+webmaster_host = "https://gosmax.ru:443"
+timezone = "Europe/Moscow"
+lint_allowed_hosts = ["gosmax.ru"]
+
+[[sections]]
+name = "blog"
+match = "prefix"
+pattern = "/blog/"
+
+[[sections]]
+name = "catalog"
+match = "prefix"
+pattern = "/catalog/"

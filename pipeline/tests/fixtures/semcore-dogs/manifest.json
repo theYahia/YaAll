@@ -1,0 +1,13 @@
+{
+ "schema": "semantic-core.v1",
+ "project_id": "pets",
+ "run_id": "core-20261029T073723Z",
+ "project_status": "collecting",
+ "archive_errors": 0,
+ "region": "RU",
+ "period": "monthly",
+ "measurement_mode": "broad_frequency_topRequests",
+ "selected_scope": "region=RU(default);device=all;period=monthly;mode=broad_frequency_topRequests",
+ "cost_status": "pricing_unverified",
+ "_fixture_note": "Subset of wordstat-ecosystem research/semcore/pets run core-20261029T073723Z; synthetic cat row for species filtering."
+}

@@ -1,0 +1,9 @@
+# Manual monthly input: <YAALL_DATA_DIR>/inputs/<site>/<YYYY-MM>.toml.
+# This example intentionally records no measured values.
+# TOML has no null: omit owner_hours when actual owner time is unknown.
+# Omit direct_costs when any direct cost is unknown, including unverified pricing.
+# An absent field means unknown, not zero. Never invent historical time.
+# When all inputs are measured, use decimal strings, for example:
+# owner_hours = "2.5"
+# direct_costs = [{ amount = "150.00", currency = "RUB" }]
+# Use direct_costs = [] only when no direct costs is a confirmed fact.

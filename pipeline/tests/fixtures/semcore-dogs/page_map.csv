@@ -1,0 +1,12 @@
+target_page,cluster_id,primary,intent,health_gate
+/dog-selection/,pets:dog:selection:informational,True,informational,False
+/dog-selection-commercial/,pets:dog:selection:commercial,True,commercial,False
+/dog-feeding/,pets:dog:feeding:informational,True,informational,True
+/dog-life-stage/,pets:dog:life_stage:informational,True,informational,True
+/dog-equipment/,pets:dog:equipment:informational,True,informational,False
+/dog-travel/,pets:dog:travel:informational,True,informational,False
+/dog-health/,pets:dog:health:informational,True,informational,True
+/dog-behaviour/,pets:dog:behaviour:informational,True,informational,False
+/dog-equipment-navigational/,pets:dog:equipment:navigational,True,navigational,False
+/dog-services-commercial/,pets:dog:services:commercial,True,commercial,False
+/cat-selection/,pets:cat:selection:informational,True,informational,False

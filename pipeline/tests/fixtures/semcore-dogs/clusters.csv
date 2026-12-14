@@ -1,0 +1,12 @@
+cluster_id,project_id,species,intent,cluster_method,phrases,sum_broad_frequency,max_frequency,target_page,health_gate,top_phrase
+pets:dog:selection:informational,pets,dog,informational,task_rules+seed_lineage,1566,5835767,1532077,/dog-selection/,False,породы собак
+pets:dog:selection:commercial,pets,dog,commercial,task_rules+seed_lineage,1582,823769,39078,/dog-selection-commercial/,False,чихуахуа купить
+pets:dog:feeding:informational,pets,dog,informational,task_rules+seed_lineage,796,617550,82797,/dog-feeding/,True,сухой корм для собак
+pets:dog:life_stage:informational,pets,dog,informational,task_rules+seed_lineage,263,261693,63661,/dog-life-stage/,True,щенок немецкой овчарки
+pets:dog:equipment:informational,pets,dog,informational,task_rules+seed_lineage,568,164016,35606,/dog-equipment/,False,одежда для собак
+pets:dog:travel:informational,pets,dog,informational,task_rules+seed_lineage,151,50133,18744,/dog-travel/,False,перевозка собак
+pets:dog:health:informational,pets,dog,informational,task_rules+seed_lineage,157,48789,12202,/dog-health/,True,наутро буратино проснулся веселый и здоровый пудель
+pets:dog:behaviour:informational,pets,dog,informational,task_rules+seed_lineage,90,30359,14820,/dog-behaviour/,False,пудель лает
+pets:dog:equipment:navigational,pets,dog,navigational,task_rules+seed_lineage,13,1075,254,/dog-equipment-navigational/,False,одежда для собак официальный
+pets:dog:services:commercial,pets,dog,commercial,task_rules+seed_lineage,69,4220,1300,/dog-services-commercial/,False,купить щенка москва питомник
+pets:cat:selection:informational,pets,cat,informational,task_rules+seed_lineage,900,900000,300000,/cat-selection/,False,породы кошек

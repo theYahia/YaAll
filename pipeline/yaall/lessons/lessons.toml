@@ -1,0 +1,133 @@
+# Lessons registry: experience from earlier sites, applied to every new project.
+# Fields: id, kind (do|avoid), title, evidence (source and date), stage, check.
+# `check` names a deterministic gate check from yaall.lessons.checks, or "manual".
+# Evidence describes where the lesson came from; it is not a live re-verification.
+schema = "yaall.lessons.v1"
+
+[[lesson]]
+id = "do-article-structure"
+kind = "do"
+title = "Источники, «Как мы проверили», таблица «коротко», FAQ"
+evidence = "Gosmax article template, портфельный план §9 (2026-12)"
+stage = "content"
+check = "article.structure"
+
+[[lesson]]
+id = "do-internal-links"
+kind = "do"
+title = "2–3 ссылки на соседние статьи и хаб раздела"
+evidence = "Gosmax article template, портфельный план §9 (2026-12)"
+stage = "content"
+check = "article.internal_links"
+
+[[lesson]]
+id = "do-status-disclaimer"
+kind = "do"
+title = "Явный статус: независимый сайт; для собак — не ветеринарная консультация и блок «Когда сразу к ветеринару»"
+evidence = "Gosmax: навигационный трафик путают с официальным сервисом (handoff 2026-12-13, §Спрос)"
+stage = "content"
+check = "article.disclaimer"
+
+[[lesson]]
+id = "do-metrika-goals"
+kind = "do"
+title = "Цели Метрики через data-goal на партнёрских ссылках и CTA"
+evidence = "Gosmax: цели на ключевых кликах (handoff 2026-12-13)"
+stage = "prelaunch"
+check = "prelaunch.data_goal"
+
+[[lesson]]
+id = "do-manual-ad-slot"
+kind = "do"
+title = "Ручной рекламный блок в статье, а не авторасстановка"
+evidence = "Gosmax RSYA setup; правила РСЯ yan-rules (прочитаны 2026-12-13)"
+stage = "scaffold"
+check = "scaffold.manual_ad_slot"
+
+[[lesson]]
+id = "do-instructional-intent"
+kind = "do"
+title = "Инструкционный и проблемный интент как основа трафика"
+evidence = "Gosmax: осенний рост на инструкционных запросах (handoff 2026-12-13)"
+stage = "plan"
+check = "plan.informational_share"
+
+[[lesson]]
+id = "do-sitemap-limit"
+kind = "do"
+title = "Sitemap не больше 50 000 URL на файл, без вложенных sitemap-index"
+evidence = "Gosmax: 102 560 URL в одном sitemap до 12.07; вложенный index скрывал ~44 тыс. каналов"
+stage = "prelaunch"
+check = "prelaunch.sitemap"
+
+[[lesson]]
+id = "do-time-from-week-one"
+kind = "do"
+title = "Учёт времени владельца с первой недели; без него экономика не считается"
+evidence = "sxsi-site data/time.jsonl пуст на 2026-12-13 (стратегия РСЯ §6)"
+stage = "measure"
+check = "measure.time_required"
+
+[[lesson]]
+id = "avoid-mass-batches"
+kind = "avoid"
+title = "Партии 20+ статей в день и паузы публикаций по два месяца"
+evidence = "Gosmax publication history (портфельный план §5, 2026-12)"
+stage = "content"
+check = "content.cadence"
+
+[[lesson]]
+id = "avoid-programmatic-pages"
+kind = "avoid"
+title = "Тысячи автокарточек как основа SEO без отдельного спроса"
+evidence = "Gosmax Вебмастер на 04.09: LOW_DEMAND 7 759 из 11 290 исключённых"
+stage = "plan"
+check = "plan.no_programmatic"
+
+[[lesson]]
+id = "avoid-ads-everywhere"
+kind = "avoid"
+title = "Реклама на всех страницах без проверки дохода; M2 только на статьях"
+evidence = "Gosmax RSYA, RPM_pv 67,99 ₽ за ноябрь 2026 по сайту целиком"
+stage = "monetize_m2"
+check = "manual"
+
+[[lesson]]
+id = "avoid-llm-gates"
+kind = "avoid"
+title = "LLM-чистка и LLM-скоринг как гейт; гейты только детерминированные и человек"
+evidence = "Gosmax эксперимент 25.05 с LLM-чисткой текстов (handoff 2026-12-13)"
+stage = "prelaunch"
+check = "gates.deterministic"
+
+[[lesson]]
+id = "avoid-ssr-prerender"
+kind = "avoid"
+title = "SSR и массовый prerender для контентного сайта; нужен static Astro"
+evidence = "Gosmax: массовый prerender карточек приводил к OOM"
+stage = "scaffold"
+check = "scaffold.static_output"
+
+[[lesson]]
+id = "avoid-false-proof"
+kind = "avoid"
+title = "«IndexNow 202 = индексация», «офлайн-тесты = живая приёмка», «0 вместо неизвестно»"
+evidence = "Gosmax: 4 899 URL через IndexNow с HTTP 202 (27.07) без доказательства индексации"
+stage = "measure"
+check = "reports.null_not_zero"
+
+[[lesson]]
+id = "avoid-stale-access"
+kind = "avoid"
+title = "Счётчик не привязан к РСЯ, токен Вебмастера протух; дата проверки доступа в чек-листе"
+evidence = "Gosmax: токен Вебмастера 02.12 вернул 403 INVALID_OAUTH_TOKEN"
+stage = "launch"
+check = "launch.access_checked"
+
+[[lesson]]
+id = "avoid-risk-zones"
+kind = "avoid"
+title = "Темы из risk_zones (медицина, дозировки) не публикуются и не попадают в sitemap"
+evidence = "semcore health_gate; портфельный план §8 (без медицины)"
+stage = "prelaunch"
+check = "prelaunch.risk_zones"
