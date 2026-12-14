@@ -2,6 +2,8 @@
 .wordstat-cache/
 
 # питон
+.env.local
+.env.*.local
 __pycache__/
 *.py[cod]
 .venv/

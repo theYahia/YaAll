@@ -10,6 +10,32 @@ on:
 # Каталоги upstream/ не трогаются: это снимки чужого кода, чинить их здесь нечего.
 
 jobs:
+  pipeline:
+    name: pipeline offline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The site template must actually build; the template-dist test then checks real HTML.
+      - name: Build site template
+        working-directory: templates/site-astro
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Install
+        run: |
+          pip install -e "skills/yageo[dev,mcp,pdf]"
+          pip install -e "pipeline[dev,mcp,lint]"
+      - name: Test
+        env:
+          YAALL_REQUIRE_TEMPLATE_DIST: "1"
+        run: python -B -m pytest pipeline/tests -q
+
   mcp:
     name: mcp/${{ matrix.pkg }}
     runs-on: ubuntu-latest

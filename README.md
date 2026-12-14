@@ -1,154 +1,202 @@
 # YaAll
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![npm](https://img.shields.io/npm/v/@theyahia/yandex-direct-mcp?label=yandex-direct-mcp)](https://www.npmjs.com/package/@theyahia/yandex-direct-mcp)
-[![npm](https://img.shields.io/npm/v/@theyahia/yandex-metrika-mcp?label=yandex-metrika-mcp)](https://www.npmjs.com/package/@theyahia/yandex-metrika-mcp)
 
-Весь яндексовский слой для MCP в одном репозитории: **десять своих MCP-серверов**
-(134 инструмента), **четыре набора скиллов** Claude Code и материалы **двух
-официальных наборов** серверов от Яндекса.
+A read-only integration layer for Yandex data, alongside frozen MCP sources,
+skills and upstream reference snapshots. Offline implementation is not live API
+certification. Package availability and parity with npm remain unverified.
 
-**Это канон для всего, что лежит в `mcp/` и `skills/`.** Отдельные репозитории, из
-которых часть этого собрана, заархивированы и указывают сюда. Разработка идёт здесь,
-обычными коммитами: ни сабмодулей, ни сабтри — просто файлы.
+## Pilot Scope
 
----
+YaAll owns data adapters, deterministic checks, snapshots and report proposals.
+`wordstat-ecosystem` (`wsc` and `semcore`) remains the only demand collector/core
+builder. Humans own content and publication; sxsi-site owns money/time records.
+YaAll never writes to that ledger or changes Yandex accounts. Existing `mcp/*`
+TypeScript servers are frozen, not repaired or used by this pilot.
+The optional Python MCP exposes the same adapters, not a second implementation.
 
-## Что это и кому нужно
+## Component Status
 
-MCP (Model Context Protocol) — способ дать ИИ-ассистенту прямой доступ к внешнему API.
-Эти серверы подключают Claude, Cursor, VS Code и любой другой MCP-клиент к сервисам
-Яндекса: рекламе, аналитике, поиску, задачам, почте, картам и речи. Спрашиваете словами —
-ассистент сам дёргает нужный метод API.
+Status date: **2026-12-13**. Offline tests do not validate credentials, live API
+response formats, npm releases or business outcomes. Deferred means outside the
+pilot, not broken. Local source inspection is not a live test.
 
-| Кому | Что закрывает |
-|---|---|
-| PPC-специалист, агентство | **Яндекс.Директ** — кампании, объявления, ключевые слова, ставки, минус-фразы, статистика, баланс (48 инструментов, есть песочница) |
-| SEO-специалист | **Яндекс.Вебмастер** — индексация, переобход, поисковые запросы, карты сайта. **Wordstat** — частотность, регионы, сезонность. Плюс аудит по ЭПОС: попадут ли страницы в ответы Алисы и Yandex AI Search |
-| Аналитик, маркетолог | **Яндекс.Метрика** — счётчики, цели, отчёты, источники трафика, топ страниц. **AppMetrica** — мобильная аналитика, когорты, пуши |
-| Продакт, руководитель | **Яндекс.Трекер** — задачи, очереди, ворклоги, доски |
-| Разработчик | **YandexGPT** (генерация, эмбеддинги), **SpeechKit** (речь ↔ текст), **Яндекс.Карты** (геокодинг, маршруты), **Яндекс 360** (почта, календарь, диск) |
+| Component | Verification status | Pilot decision / remaining acceptance |
+|---|---|---|
+| `pipeline/` | Offline implementation, 2026-12-13; commands below | Live source certification and five-page manual lint acceptance pending |
+| `skills/wordstat-sweep/scripts/wordstat_gate.py` | Offline threshold selftest PASS, 2026-12-13 | Standalone threshold reference only; pilot uses archive-only `yaall gate` |
+| `skills/wordstat-sweep/scripts/collect_semantics.py` | Offline tests only: 7 tests PASS, 2026-12-13 | Excluded as a second collector; use `wsc` + `semcore` |
+| `skills/yageo` | Offline tests only: 61 tests PASS, 2026-12-13 | JSON-LD/crawler lint candidate; manual validation on 5 Gosmax pages pending |
+| `skills/yageo-audit` | Not verified | Excluded as a gate; site-specific paths and heuristic scores |
+| `skills/mcp-skills-yandex` | Deferred, not verified | Scenario text only, not certified workflows |
+| `mcp/yandex-metrika-mcp` | Frozen, not live verified | Not used; includes management writes |
+| `mcp/yandex-webmaster-mcp` | Frozen, not live verified | Not used; Python adapter requires valid credentials and acceptance |
+| `mcp/yandex-search-mcp` | Deferred, not verified | Wordstat wrapper; bypasses `wsc` quota accounting, not an approved collector |
+| `mcp/yandex-direct-mcp` | Deferred, not verified | Advertising writes and spending are outside the pilot |
+| `mcp/yandex-tracker-mcp` | Deferred, not verified | Outside the pilot |
+| `mcp/yandex-360-mcp` | Deferred, not verified | Outside the pilot |
+| `mcp/yandex-maps-mcp` | Deferred, not verified | Outside the pilot |
+| `mcp/appmetrica-mcp` | Deferred, not verified | Outside the pilot |
+| `mcp/yandexgpt-mcp` | Deferred, not verified | Outside the pilot |
+| `mcp/yandex-speechkit-mcp` | Deferred, not verified | Outside the pilot |
+| `upstream/yandex-search-mcp-server` | Deferred, not verified | Official web-search snapshot, not Wordstat; potentially paid |
+| `upstream/yandex-cloud-mcp` | Deferred, not verified | Official Cloud documentation snapshot; outside the pilot |
 
-Всё ставится через `npx`, ключи — свои, данные никуда не уходят: серверы ходят напрямую
-в API Яндекса с вашего компьютера.
+## Reproduce Offline Checks
 
-**In English:** MCP servers for Yandex APIs — Direct (ads), Metrica (analytics), Webmaster
-(search console), Wordstat (keyword statistics), Tracker, 360, Maps, SpeechKit, YandexGPT,
-AppMetrica. Ten servers, 134 tools, MIT-licensed, published to npm under `@theyahia/*`.
+Run these from the repository root. No API keys are needed. The gate selftest exits
+before loading `.env.local` or making requests; it tests thresholds, not HTTP/cache safety.
 
----
-
-## Быстрый старт
-
-Все свои серверы опубликованы в npm и запускаются без установки:
-
-```jsonc
-// ~/.claude.json  или  claude_desktop_config.json
-{
-  "mcpServers": {
-    "yandex-direct":  { "command": "npx", "args": ["-y", "@theyahia/yandex-direct-mcp"],
-                        "env": { "YANDEX_DIRECT_TOKEN": "..." } },
-    "yandex-metrika": { "command": "npx", "args": ["-y", "@theyahia/yandex-metrika-mcp"],
-                        "env": { "YANDEX_METRIKA_TOKEN": "..." } }
-  }
-}
+```powershell
+python -B skills/wordstat-sweep/scripts/wordstat_gate.py --selftest
+python -B -m unittest discover -s skills/wordstat-sweep/scripts -p test_collect_semantics.py
 ```
 
-Переменные окружения у каждого сервера свои — точный список в его `README.md`.
-Скиллы из `skills/` копируются в `~/.claude/skills/` и вызываются как `/имя-скилла`.
+Expected results from 2026-12-13: `[selftest] OK` (thresholds 5000/2000),
+`Ran 7 tests` / `OK`. The mocked 403 test prints `STOP: Wordstat 403`; this is
+expected fixture output, not a live API failure.
 
----
+YaGEO requires Python >=3.12 and its declared test extras. From `skills/yageo`,
+install into an isolated environment, then run the existing full suite:
 
-## `mcp/` — свои MCP-серверы, MIT
+```powershell
+python -m pip install -e ".[dev,mcp,pdf]"
+python -B -m pytest tests/ -q -p no:cacheprovider
+```
 
-| Каталог | Инструментов | Версия | Что делает |
-|---|---:|---|---|
-| `yandex-direct-mcp` | 48 | 5.0.0 | Директ: кампании, стратегии, группы, объявления, ключевые слова, ставки и корректировки, минус-фразы, быстрые ссылки и уточнения, изображения, аудитории и динамические цели, фиды, визитки, поисковые запросы, статистика, баланс. Ввод-вывод в рублях, поддержка песочницы, ID без потери точности |
-| `yandex-metrika-mcp` | 15 | 2.1.1 | Метрика: счётчики, цели, отчёты, логи, источники трафика, топ страниц |
-| `yandex-webmaster-mcp` | 13 | 2.0.0 | Вебмастер: хосты, поисковые запросы, индексация, переобход, карты сайта, диагностика |
-| `yandex-tracker-mcp` | 14 | 1.1.0 | Трекер: задачи, очереди, права доступа к очереди, ворклоги, доски |
-| `yandex-360-mcp` | 10 | 1.0.1 | Яндекс 360: почта, календарь, диск, пользователи |
-| `yandex-maps-mcp` | 10 | 1.0.1 | Карты: геокодинг, маршруты, поиск мест |
-| `appmetrica-mcp` | 8 | 1.0.1 | AppMetrica: мобильная аналитика, когорты, пуши |
-| `yandexgpt-mcp` | 8 | 3.0.1 | YandexGPT: генерация, эмбеддинги, суммаризация |
-| `yandex-speechkit-mcp` | 5 | 1.1.0 | SpeechKit: распознавание и синтез речи |
-| `yandex-search-mcp` | 3 | 1.0.0 | **Wordstat**: `topRequests`, `regions`, `dynamics` — статистика поисковых запросов |
+Observed: **61 passed, 1 warning** (`pymorphy2` uses deprecated `pkg_resources`),
+Python 3.12.10 on Windows. The initial system-Python attempt failed at collection
+with 11 missing-dependency errors and 1 skip; installing the declared extras in an
+isolated environment resolved collection without source changes. Dependency
+installation may download packages; the test suite uses local fixtures/mocks.
 
-Все опубликованы в npm под `@theyahia/*`.
+## Pipeline Layer
 
-**`yandex-search-mcp` стоит отдельного слова.** Статистики поисковых запросов нет ни в
-одном официальном сервере Яндекса: оба его поисковых сервера отдают только веб-поиск,
-то есть «найди страницы в интернете». Wordstat при этом живёт в том же Search API —
-эндпоинт `v2/wordstat/topRequests`, тот же ключ и тот же каталог. Яндекс просто не
-завернул его в MCP; этот сервер закрывает пробел.
+V1 is an offline-implemented Python >=3.12 evidence layer; final integrated tests
+and live acceptance remain pending. Existing TypeScript MCP servers are legacy,
+not used by this pilot; some include management writes. Read-only remote access
+does not mean no local writes: CLI/MCP operations create artifacts and runlogs.
 
-## `skills/` — скиллы Claude Code, MIT
+- [V1 contracts](pipeline/docs/contracts.md): envelope, immutable storage, legacy
+  uncertainty, metrics, manual economics and external ledger proposals.
+- [Runbook](pipeline/docs/runbook.md): exact CLI syntax with the existing prepared
+  interpreter, offline recipes and separately approval-gated live stages.
+- [Source evidence](pipeline/docs/sources.md): documented contracts versus unverified
+  live semantics. Official product MCP availability remains unknown, not absent.
+- [Site example](pipeline/examples/sites/gosmax.site.toml) and
+  [manual monthly economics](pipeline/examples/economics.toml).
 
-| Каталог | Что делает |
+Default data root: `C:\Users\romim\yaall-data`, outside OneDrive and off D:.
+V1 snapshots are immutable `snapshots/<service>/<site>/<month>/<captured>-<sha8>.json`
+with `.json.sha256` and index entries; errors use `errors/`. Legacy monthly files
+remain read-only inputs and adapt as partial. All operations, including refusals
+and migration dry-run, log sanitized metadata at the permitted root only.
+
+RSYA VAT/revenue semantics are unverified and currently block RPM; no bypass flag
+exists. `metrika_rsya_pages` is optional and not implemented. Alice's production
+format registry is empty, not an established export schema. Missing data, hours
+and uncertain costs remain unknown. Income is accrual, not payout; whole-site
+revenue is never allocated by PV share. No live request or ledger write is implied.
+
+Credentials remain `YANDEX_RSYA_TOKEN`, `YANDEX_METRIKA_TOKEN`,
+`YANDEX_WEBMASTER_TOKEN` through the process environment or explicit local
+`<YAALL_DATA_DIR>/.env.local` (`pull --env` selects a file). No upward discovery,
+token arguments or secret values in reports. Network defaults off and always
+requires separate owner approval. The optional Python MCP remains stdio-only.
+
+## End-to-End Scenario: Not Yet Accepted
+
+The intended scenario is Wordstat gate -> human review -> Metrika read -> report.
+**No end-to-end run date or verified live output is available.** Do not treat the
+offline results above or a direct-API snapshot as MCP acceptance.
+
+1. Obtain Wordstat data through the single `wsc` quota owner or an explicitly reviewed
+   cache adapter. The current standalone gate can fall through to paid HTTP calls;
+   it has no cache-only flag and is not connected to `wsc` accounting. Do not run
+   `--gate` / `--gate-file` in the pilot until that boundary is implemented and approved.
+2. Review top phrases, intent, overlap and seasonality manually. GO >=5000,
+   MAYBE-PILOT 2000-4999 and RED/PIVOT <2000 are prefilter heuristics, not a go/no-go
+   business decision. Broad phrases inflate demand; partial responses are not full demand.
+3. If interactive MCP is needed, use the Python layer, not the frozen TS servers.
+   Compare three authorized tool results with CLI snapshots for the same inputs.
+   Offline delegation tests do not replace live source acceptance. Do not print
+   account IDs, tokens, headers or unrelated domains in the acceptance log.
+4. Record run date, source revision, period, completeness and PASS/FAIL for each
+   comparison. Missing/error responses must not become zeros. Monthly RPM uses
+   calendar-month `ym:pv:pageviews`; do not allocate site revenue to sections by PV share.
+
+Live Wordstat acceptance remains a separately approved run of at most 6 calls,
+through shared quota accounting. The local campaign deadline has expired and
+pricing is unverified; this README does not authorize resuming collection.
+
+## Source Delivery and Ownership
+
+Use reviewed repository source, not an unverified `npx @theyahia/*` release.
+For a component owned here, this source is authoritative for the pilot; published
+packages may differ. See [source provenance](ИСТОЧНИКИ.md) for snapshot revisions.
+Direct, Metrika and YaGEO are maintained here. Seven server sources remain live
+elsewhere: Webmaster, Tracker, 360, Maps, AppMetrica, YandexGPT and SpeechKit.
+Changes to those must be coordinated in both locations or not made here.
+The Wordstat MCP snapshot originates in WWmcp; do not assume all sources are archived.
+
+No MCP server has passed live acceptance in this run. Do not launch frozen TS
+servers as a pilot workaround. Do not embed secrets in client JSON or enable
+HTTP/remote MCP transport as part of this pilot.
+
+## Credentials and Safety
+
+The Python layer implements read-only tools; least-privilege credentials remain
+necessary. Frozen TS Metrika exposes management writes and Logs API export;
+a tool named "export" is not automatically read-only.
+
+| Service | Variables / minimum access for the pilot |
 |---|---|
-| `yageo/` | Аудит сайта по ЭПОС — Экспертность, Полезность, Оригинальность, Содержательность. Оценивает, попадут ли страницы в ответы Алисы и Yandex AI Search. Есть **свой MCP-сервер** (`scripts/mcp_server.py`) и плагин Claude Code. Скорер разложен на подмодули `_epos_*`, `_jsonld_*`, `_crawler_*` за фасадами `epos_scorer.py`, `json_ld_validator.py`, `yandex_crawler_check.py`; конфигурация вынесена в `yageo/epos_config.toml`. Тринадцать тестов, четыре субагента, пять JSON-LD-схем под РФ. Требует Python ≥3.12, см. `pyproject.toml` |
-| `wordstat-sweep/` | Два режима поверх Wordstat API. **Gate** — валидация спроса под нишу до разработки, вердикт GO / MAYBE-PILOT / RED/PIVOT по объёму top-3 seed-фраз, голая стандартная библиотека. **SEO-ядро** — `collect_semantics.py`, сборка семантики перед написанием контента |
-| `yageo-audit/` | Прогон уже задеплоенного сайта через ЭПОС-скорер, `yageo_gate.py`. Парный к `wordstat-sweep`: тот работает до контента, этот после деплоя |
-| `mcp-skills-yandex/` | Девять готовых сценариев поверх серверов выше: аудит Директа, SEO-аудит, недельный отчёт по трафику, ROI, описания товаров, голосовой бот, генерация контента, суммаризация документов, расшифровка звонков |
+| Metrika | `YANDEX_METRIKA_TOKEN`; `metrika:read`, only authorized counters |
+| Webmaster | `YANDEX_WEBMASTER_TOKEN`; `webmaster:hostinfo` read access; current token validity not rechecked |
+| RSYA statistics (`pipeline/`) | `YANDEX_RSYA_TOKEN`; statistics-only access to the required site |
+| Wordstat skill | `YANDEX_SEARCH_API_KEY` + `YANDEX_FOLDER_ID`; dedicated Cloud service account, endpoint-specific minimum role |
+| Official search snapshot | `SEARCH_API_KEY` + `FOLDER_ID`, without `YANDEX_`; remote snapshot documents `ApiKey` / `FolderId` headers, not enabled here |
+| Other MCP servers / Cloud | Product-specific credentials; not provisioned or verified for this pilot |
 
-## `upstream/` — материалы Яндекса, Apache 2.0
+Load pipeline secrets through its explicit environment/file loader described above.
+The standalone gate has its own `load_env` that searches upward
+from the working directory and script; MCP servers must not be assumed to load env
+files automatically. Keep `.env.local` untracked and out of shared/synced folders.
+Never log credentials, authorization headers, account IDs or other owners' domains.
+Previously disclosed secrets are not known to be rotated; do not start background
+tasks using them without the owner's decision.
 
-| Каталог | Что это | Канон |
-|---|---|---|
-| `yandex-cloud-mcp/` | **Документация** десяти хостовых MCP-серверов Yandex Cloud: `apigateway`, `containers`, `datacatalog-consumer`, `documentation`, `functions`, `mcpgateway`, `search`, `toolkit`, `triggers`, `workflows`. Исходников в репозитории Яндекса нет — серверы работают на его стороне, доступ через клиент `@yandex-cloud/mcp` или streamable HTTP | [yandex-cloud/mcp](https://github.com/yandex-cloud/mcp) |
-| `yandex-search-mcp-server/` | Отдельный сервер Yandex Search API на питоне. Два инструмента: `ai_search_with_yazeka` и `web_search`; в README самого Яндекса они названы `*_post`, это опечатка апстрима. Есть remote-подключение по SSE — ключ и каталог передаются заголовками | [yandex/yandex-search-mcp-server](https://github.com/yandex/yandex-search-mcp-server) |
+Role instructions differ between snapshots: the skill names `search-api.executor`,
+the official search snapshot names `search-api.editor` / `yc.search-api.execute`,
+and Cloud search documentation names `search-api.webSearch.user`. These are not
+interchangeable verified requirements. Check the actual endpoint's current docs;
+on 403, stop and check billing as well as credentials/roles, rather than broadening access.
 
-Здесь канон **не** переезжает: репозитории принадлежат Яндексу, он продолжает их
-развивать. В `upstream/` лежит снимок на дату из `ИСТОЧНИКИ.md`. Править его на месте
-бессмысленно — правка исчезнет при следующем обновлении снимка. Нужно поправить код
-Яндекса — pull request в его репозиторий.
+## Known Limitations
 
----
+- `collect_semantics.py` includes MAX/Gosmax mappings. It is a reference, not the
+  production semantic collector. `yageo-audit/SKILL.md` includes `D:/Yahia/...` paths
+  and site-specific assumptions.
+- EPOS scores, recommended schemas, content-length and RU social-profile checks are
+  heuristics. They do not predict Alice/AI Search inclusion or justify a publishing gate.
+  Only manually confirmed technical lint findings are candidates for reuse.
+- Root [.github/workflows/ci.yml](.github/workflows/ci.yml) defines pipeline tests,
+  existing MCP build/test, YaGEO tests and gate selftest. Nested workflows are inert snapshots:
+  GitHub Actions does not execute workflows from nested `.github` directories.
+  A workflow definition is not evidence of a successful current CI run.
+- Official Metrika/Webmaster/Direct MCP availability is not established here.
+  `upstream/*` contains snapshots, not a complete current official service catalog.
+- Production repositories on `D:` are under a filesystem emergency pause. No writes,
+  builds or production integration there until disk diagnostics permit them.
+- Publication, IndexNow, account/OAuth changes, spending and paid API calls require
+  explicit owner approval. No automatic publication or revenue import is enabled here.
 
-## Ключи и доступы
+## Upstream and Licenses
 
-Общего ключа на всю сборку нет, и это главный источник путаницы. Три разных механизма:
+Do not edit `upstream/*`. Canonical sources remain at
+[yandex-cloud/mcp](https://github.com/yandex-cloud/mcp) and
+[yandex/yandex-search-mcp-server](https://github.com/yandex/yandex-search-mcp-server).
+Snapshot provenance and update rules are in [ИСТОЧНИКИ.md](ИСТОЧНИКИ.md).
 
-| Что | Как авторизуется |
-|---|---|
-| `skills/wordstat-sweep`, `skills/yageo-audit` | `YANDEX_SEARCH_API_KEY` + `YANDEX_FOLDER_ID` |
-| `upstream/yandex-search-mcp-server` | Те же значения, но переменные называются `SEARCH_API_KEY` и `FOLDER_ID` — **без префикса** `YANDEX_`. В remote-режиме вместо них заголовки `ApiKey` и `FolderId` |
-| `upstream/yandex-cloud-mcp` | Ключом не пользуется вовсе: OAuth в браузере по умолчанию, либо `yc` CLI, либо IAM-токен в `Authorization: Bearer` плюс заголовок `Folder-Id` |
-| `mcp/*` | У каждого свой токен продукта — Директа, Метрики, Вебмастера и так далее. См. `README.md` внутри каталога |
-
-**Роль сервисного аккаунта тоже зависит от того, чем пользуешься**, и одного правильного
-ответа нет: `wordstat-sweep` требует `search-api.executor`, документация Яндекса к
-`yandex-search-mcp-server` называет `search-api.editor` и scope `yc.search-api.execute`,
-а его же `search-mcp-server` в Yandex Cloud — `search-api.webSearch.user`.
-
-Частая диагностика: HTTP 403 `Permission denied` в Search API чаще означает, что на
-платёжном аккаунте нет денег, а не что роли не хватает.
-
-## Что сознательно вне сборки
-
-- **Свой `theYahia/yandex-cloud-mcp`.** Имя в точности совпадает с каталогом
-  `upstream/yandex-cloud-mcp`, который на самом деле от `yandex-cloud/mcp`. Два
-  одноимённых каталога породили бы вопрос «какой канон» — ровно ту болезнь, от которой
-  эта сборка лечит. Официальные десять серверов уже здесь.
-- **`WWmcp`** — экосистема из 46 MCP-серверов для развивающихся рынков. Яндекс там
-  один вендор из многих; сюда приехал только `servers/yandex-search`.
-- **Остальные 31 скилл из `theYahia/mcp-skills`** — не про Яндекс.
-
-## Лицензии
-
-Сборка, `mcp/` и `skills/` — MIT, см. `LICENSE`. Материалы Яндекса в `upstream/` —
-Apache 2.0, LICENSE-файлы сохранены внутри каждого каталога, атрибуция в `NOTICE`.
-Ни один LICENSE не удалён и не переписан, изменений в код Яндекса не вносилось.
-
-Происхождение каждого каталога, точные коммиты снимков и порядок обновления —
-в `ИСТОЧНИКИ.md`.
-
-## Правки
-
-Правки в `mcp/` и `skills/` — обычным pull request сюда. Правки в `upstream/`
-**не принимаются**: это чужой код, изменения затрутся при следующем обновлении
-снимка. Нашли баг у Яндекса — заводите issue в его репозитории по ссылке из таблицы.
-
----
-
-Часть [WWmcp](https://github.com/theYahia/WWmcp) · Telegram: [@vhodvai](https://t.me/vhodvai)
+The collection's own `mcp/` and `skills/` code is MIT; see [LICENSE](LICENSE).
+Yandex snapshots are Apache 2.0 with their own license files and [NOTICE](NOTICE).
